@@ -1,23 +1,20 @@
 class Snippet < ActiveRecord::Base
-  
+  include UserActionStamps
+
   # Default Order
-  default_scope :order => 'name'
-  
+  default_scope { order(:name) }
+
   # Associations
-  belongs_to :created_by, :class_name => 'User'
-  belongs_to :updated_by, :class_name => 'User'
+  belongs_to :created_by, class_name: "User", optional: true
+  belongs_to :updated_by, class_name: "User", optional: true
 
   # Validations
-  validates_presence_of :name
-  validates_length_of :name, :maximum => 100
-  validates_length_of :filter_id, :maximum => 25, :allow_nil => true
-  validates_format_of :name, :with => %r{^\S*$}
-  validates_uniqueness_of :name
-  
+  validates :name, presence: true, length: { maximum: 100 }, format: { with: /\A\S*\z/ }, uniqueness: true
+  validates :filter_id, length: { maximum: 25 }, allow_nil: true
+
   object_id_attr :filter, TextFilter
 
-  def after_initialize
-    self.filter_id ||= Radiant::Config['defaults.snippet.filter'] if new_record?
+  after_initialize do
+    self.filter_id ||= Radiant::Config["defaults.snippet.filter"] if new_record?
   end
-
 end

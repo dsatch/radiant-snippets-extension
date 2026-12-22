@@ -1,0 +1,25 @@
+<% @page_title = model.name + ' ' + t('snippet_file') + ' - ' + default_page_title %>
+
+<% render_region :main do |main| %>
+  <% main.header do %>
+    <h1><%= model.name %></h1>
+  <% end %>
+<% end %>
+<div class="form_area">
+  <% render_region :display_content do |display| %>
+    <% display.title do %>
+      <p class="title"><%= t('name') %>: <%= model.name %></p>
+    <% end %>
+    <% display.content do %>
+      <p class="content">
+        <%= label_tag :content, t('body') %>
+        <%= text_area_tag :content, model.content, :class => "textarea large", :style => "width: 100%", :readonly => true %>
+      </p>
+    <% end %>
+  <% end %>
+</div>
+<% render_region :bottom do |bottom| %>
+  <% bottom.timestamp do %>
+    <p class="updated_line"><%= timestamp(model.updated_at) %></p>
+  <% end %>
+<% end %>

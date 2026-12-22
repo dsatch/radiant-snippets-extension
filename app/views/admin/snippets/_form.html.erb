@@ -1,0 +1,51 @@
+<%= form_for [:admin, @snippet], :html => {'data-onsubmit_status' => onsubmit_status(@snippet), 'data-controller' => 'reference', 'data-reference-tags-url-value' => admin_reference_path('tags'), 'data-reference-filters-url-value' => admin_reference_path('filters')} do |f| %>
+  <%= f.hidden_field :lock_version %>
+  <%= render_region :form_top, :locals => {:f => f} %>
+  <div class="form_area">
+    <% render_region :form, :locals => {:f => f} do |form| %>
+      <% form.edit_title do %>
+        <p class="title">
+          <%= f.label :name, t('name') %>
+          <%= f.text_field :name, :maxlength => 100, :class => "textbox", :autofocus => true %>
+        </p>
+      <% end %>
+      <% form.edit_content do %>
+        <p class="content">
+          <%= f.label :content, t('body') %>
+          <%= f.text_area :content, :size => "40x20", :style => "width: 100%", :class => "textarea large" %>
+        </p>
+      <% end %>
+      <% form.edit_filter do %>
+        <div class="set">
+          <p>
+            <%# The id is how Radiant's reference script finds the filter chosen. %>
+            <%= f.label :filter_id, t('filter'), :for => 'part_snippet_filter_id' %>
+            <%= f.select :filter_id, filter_options_for_select(f.object.filter_id), {}, :id => 'part_snippet_filter_id' %>
+            <span class="reference_links">
+              <%= t('reference') %>:
+              <span id="filter_reference_link">
+                <a href="#" data-action="reference#loadFilter" data-part-slug="snippet"><%= t('filter') %></a>
+              </span>
+              <span id="tag_reference_link">
+                <a href="#" data-action="reference#loadTags"><%= t('available_tags') %></a>
+              </span>
+            </span>
+          </p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+  <% render_region :form_bottom, :locals => {:f => f} do |form_bottom| %>
+    <% form_bottom.edit_buttons do %>
+      <div class="buttons">
+        <%= save_model_button @snippet %>
+        <%= save_model_and_continue_editing_button @snippet %>
+        <%= t('or') %>
+        <%= link_to t('cancel'), admin_snippets_url %>
+      </div>
+    <% end %>
+    <% form_bottom.edit_timestamp do %>
+      <%= updated_stamp @snippet %>
+    <% end %>
+  <% end %>
+<% end %>

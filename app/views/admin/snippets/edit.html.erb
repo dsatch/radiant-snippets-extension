@@ -1,0 +1,10 @@
+<% @page_title = @snippet.name + ' ' + t('snippet') + ' - ' + default_page_title %>
+
+<% render_region :main do |main| %>
+  <% main.edit_header do %>
+    <h1><%= t('edit_snippet') %></h1>
+  <% end %>
+  <% main.edit_form do %>
+    <%= render :partial => 'form' %>
+  <% end %>
+<% end %>

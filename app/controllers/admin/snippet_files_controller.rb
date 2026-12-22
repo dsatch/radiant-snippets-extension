@@ -1,7 +1,15 @@
 class Admin::SnippetFilesController < Admin::ResourceController
-  def show;end
+  require_role :designer, :admin,
+    denied_url: { controller: "admin/pages", action: "index" },
+    denied_message: "You must have designer privileges to perform this action."
+
+  def show
+    model
+  end
+
   private
+
   def load_models
-    SnippetFile.all
+    self.models = SnippetFile.all
   end
 end

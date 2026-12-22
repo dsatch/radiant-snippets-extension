@@ -1,53 +1,35 @@
+# A snippet kept as a file with the site's code, app/templates/snippets/
+# name.radius, rather than in the database. Admins can see them but not
+# change them.
 class SnippetFile < Struct.new(:name, :content)
+  SUFFIX = ".radius".freeze
+
   class << self
     def find_by_name(name)
-      if file(name)
-        self.new(name, self.read(name))
-      end
+      new(name, File.read(path(name))) if path(name)
     end
-    alias find find_by_name
+
+    def find(name)
+      find_by_name(name) || raise(ActiveRecord::RecordNotFound, "Couldn't find the snippet file #{name}")
+    end
 
     def all
-      Dir.glob([root, '/','*',suffix].join('')).collect{ |file_path|
-        name = File.basename(file_path, suffix)
-        content = File.read(file_path)
-        self.new(name, content)
-      }
+      Dir.glob(File.join(root, "*#{SUFFIX}")).sort.map { |file| find(File.basename(file, SUFFIX)) }
     end
 
-    def paginate(options)
-      all
-    end
+    def root = Rails.root.join("app/templates/snippets").to_s
 
-    def root
-      @root ||= Rails.root.to_s + '/app/templates/snippets'
-    end
-
-    def suffix
-      '.radius'
-    end
-
+    # The snippet's file, if there is one. Only in the snippets folder and
+    # the folders in it.
     def path(name)
-      [root, '/', name, suffix].join('')
-    end
+      return if name.blank? || name.include?("\0")
 
-    def file(name, collection=Dir.glob(path(name)))
-      @files ||= {}
-      return @files[name] if @files[name]
-      @files[name] = collection.first
-    end
-
-    def read(name, reader=File)
-      reader.read(file(name))
+      file = File.expand_path("#{name}#{SUFFIX}", root)
+      file if file.start_with?("#{root}/") && File.file?(file)
     end
   end
 
-  def to_param
-    name
-  end
+  def to_param = name
 
-  def updated_at
-    time = File.mtime(self.class.file(name))
-    I18n.localize(time, :format => :timestamp)
-  end
+  def updated_at = File.mtime(self.class.path(name))
 end
