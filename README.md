@@ -48,3 +48,11 @@ except that the list of files has no `new_button`.
 
     bundle install
     bundle exec rake
+
+## Acknowledgements
+
+Snippets were part of Radiant CMS, by John W. Long, Sean Cribbs and the Radiant team, until Jim Gay moved them into an extension in 2012. John Muhl, Benny Degezelle and Andrew vonderLuft worked on it after that. Rails 8 version by Dean Satchell.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
