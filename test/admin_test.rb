@@ -14,7 +14,6 @@ class AdminTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#snippets td.name a[href=?]", "http://www.example.com/admin/snippets/#{@first.id}/edit", text: "first"
     assert_select "a[href='/admin/snippets']", text: "Snippets"
-    assert_select "a[href='/admin/snippet_files']", text: "Snippet Files"
     assert_no_match(/translation[ _]missing/i, response.body)
   end
 

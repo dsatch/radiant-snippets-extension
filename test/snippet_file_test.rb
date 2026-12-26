@@ -40,22 +40,10 @@ class SnippetFileTest < ActionDispatch::IntegrationTest
     assert_equal "changed", SnippetFile.find_by_name("v1.2").content
   end
 
-  test "designers see them in the admin" do
-    admin_sign_in("designer", designer: true)
-    get "/admin/snippet_files"
-    assert_equal %w[banner v1.2], css_select("#snippet_files td.name a").map { _1.text.strip }
-    get "/admin/snippet_files/v1.2"
-    assert_response :success
-    assert_select "textarea[readonly]", text: "dotted"
-    get "/admin/snippet_files/nothing"
-    assert_redirected_to "/admin/snippet_files"
-    get "/admin/snippet_files/..%2Fsecret"
-    assert_no_match "secret</textarea>", response.body
-  end
-
-  test "and nobody else" do
-    admin_sign_in("writer", admin: false)
-    get "/admin/snippet_files"
-    assert_redirected_to "/admin/pages"
+  test "they aren't in the admin" do
+    admin_sign_in
+    get "/admin/snippets"
+    assert_select "a[href='/admin/snippet_files']", 0
+    assert_empty Rails.application.routes.named_routes.names.grep(/snippet_file/)
   end
 end

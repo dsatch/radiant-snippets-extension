@@ -31,8 +31,8 @@ page, is the one new snippets start with.
 
 A snippet can also be a file with the site's code:
 `app/templates/snippets/footer.radius` is the snippet `footer`. A file is used
-ahead of a snippet of the same name in the database. Design > Snippet Files
-lists them, to read but not change.
+ahead of a snippet of the same name in the database. They're for developers, so
+they aren't in the admin.
 
 ## Changes from the old extension
 
@@ -41,8 +41,9 @@ Tags, settings, addresses and classes have their old names.
 * A changed snippet file is used straight away, not after a restart.
 * A snippet file's name can have a dot in it.
 
-For developers: `admin.snippet` and `admin.snippet_file` have the old regions,
-except that the list of files has no `new_button`.
+* Design > Snippet Files, which listed the files, is gone.
+
+For developers: `admin.snippet` has the old regions.
 
 ## Tests
 

@@ -15,7 +15,6 @@ module RadiantSnippets
 
     nav "Design" do |tab|
       tab.add_item "Snippets", "/admin/snippets"
-      tab.add_item "Snippet Files", "/admin/snippet_files"
     end
 
     # Ahead of Radiant's own, whose last route takes every address.
@@ -23,8 +22,6 @@ module RadiantSnippets
       app.routes.prepend do
         namespace :admin do
           resources(:snippets) { get :remove, on: :member }
-          # A file's name can have a dot in it.
-          resources :snippet_files, only: %i[index show], constraints: { id: %r{[^/]+} }, format: false
         end
       end
     end
@@ -35,18 +32,15 @@ module RadiantSnippets
       RadiantSnippets::Engine.define_filter_setting
     end
 
-    # admin.snippet and admin.snippet_file, for other extensions to add to.
+    # admin.snippet, for other extensions to add to.
     def self.add_admin_regions(admin = ::Radiant::AdminUI.instance)
-      %w[snippet snippet_file].each do |set|
-        next if admin.respond_to?(set)
-
+      unless admin.respond_to?(:snippet)
         admin.class.class_eval do
-          attr_accessor set
-          alias_method "#{set}s", set
+          attr_accessor :snippet
+          alias_method :snippets, :snippet
         end
       end
-      admin.snippet      ||= snippet_regions
-      admin.snippet_file ||= snippet_file_regions
+      admin.snippet ||= snippet_regions
     end
 
     def self.snippet_regions
@@ -55,11 +49,6 @@ module RadiantSnippets
       OpenStruct.new(edit: edit, new: edit,
                      index: region_set(top: [], thead: %w[title_header actions_header], tbody: %w[title_cell actions_cell],
                                        bottom: %w[new_button]))
-    end
-
-    def self.snippet_file_regions
-      OpenStruct.new(show: region_set(main: %w[header], display_content: %w[title content], bottom: %w[timestamp]),
-                     index: region_set(top: [], thead: %w[title_header], tbody: %w[title_cell], bottom: []))
     end
 
     def self.region_set(regions)
